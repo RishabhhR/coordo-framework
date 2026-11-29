@@ -24,6 +24,10 @@ Agents in different tools can't see each other's work. You end up relaying promp
 1. **The ledger is the protocol.** Tasks and decisions live in `.coordo/ledger.md`, in git. A task is done only when an agent runs `coordo task done`, so progress is recorded and reviewable, never just claimed in chat.
 2. **Every tool already reads a project instruction file.** `coordo init` adds a short pointer to `CLAUDE.md` and `AGENTS.md`, so agents check the ledger on their own. No daemon, no API between the tools.
 
+## Product landing page
+
+The React landing page lives in [`website/`](website/README.md). It includes light and dark atmospheres and interactive sample workflows. Run `npm ci --prefix website` followed by `npm run dev --prefix website` to preview it locally.
+
 ## Install
 
 Requires Node.js 20 or newer and git.
