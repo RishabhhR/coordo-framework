@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rishabhhr.github.io/coordo-framework/sitemap.xml

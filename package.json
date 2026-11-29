@@ -9,7 +9,12 @@
     "codex",
     "antigravity",
     "coordination",
-    "cli"
+    "cli",
+    "agentic-coding",
+    "ai-coding",
+    "llm",
+    "orchestration",
+    "task-ledger"
   ],
   "license": "MIT",
   "author": "Rishabh Raj",
@@ -17,7 +22,7 @@
     "type": "git",
     "url": "git+https://github.com/RishabhhR/coordo-framework.git"
   },
-  "homepage": "https://github.com/RishabhhR/coordo-framework#readme",
+  "homepage": "https://rishabhhr.github.io/coordo-framework/",
   "bugs": {
     "url": "https://github.com/RishabhhR/coordo-framework/issues"
   },
