@@ -24,7 +24,7 @@ ${task.body}
 
 Protocol:
 1. Run \`coordo status\` and skim .coordo/ledger.md for context. Follow this repo's CLAUDE.md / AGENTS.md conventions.
-2. Do only what ${task.id} asks.
+2. Do only what ${task.id} asks (Karpathy Guidelines: state assumptions, keep code minimal with no speculative abstractions, make surgical edits touching only required lines, and verify against explicit success criteria).
 3. Before claiming completion, ${verifyStep}.
 4. ${config.commit
     ? `Do not commit: coordo-lead commits your changes under ${task.id} once you close it.`

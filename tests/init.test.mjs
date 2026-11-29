@@ -36,6 +36,8 @@ test("init scaffolds the ledger and tool-neutral pointers, keeps existing conten
   const agentsMd = read(dir, "AGENTS.md");
   assert.match(agentsMd, /Use your own agent name/);
   assert.match(agentsMd, /coordo digest --as <your-agent-name>/);
+  assert.match(agentsMd, /Karpathy Guidelines/);
+  assert.match(claudeMd, /Karpathy Guidelines/);
   assert.doesNotMatch(agentsMd + claudeMd, /Google Antigravity|the user also runs/);
 
   const before = [read(dir, "CLAUDE.md"), read(dir, "AGENTS.md"), read(dir, ".gitignore"), read(dir, ".coordo/ledger.md")];
