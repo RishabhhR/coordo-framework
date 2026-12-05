@@ -22,7 +22,7 @@
     "type": "git",
     "url": "git+https://github.com/RishabhhR/coordo-framework.git"
   },
-  "homepage": "https://rishabhhr.github.io/coordo-framework/",
+  "homepage": "https://coordo-cli.vercel.app/",
   "bugs": {
     "url": "https://github.com/RishabhhR/coordo-framework/issues"
   },

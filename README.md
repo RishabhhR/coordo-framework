@@ -2,7 +2,7 @@
 
 **A shared ledger and an autonomous dispatcher that let several AI coding agents work on the same repo without you copy-pasting between them.**
 
-**Website:** [rishabhhr.github.io/coordo-framework](https://rishabhhr.github.io/coordo-framework/) · **npm:** [`coordo-cli`](https://www.npmjs.com/package/coordo-cli)
+**Website:** [coordo-cli.vercel.app](https://coordo-cli.vercel.app/) · **npm:** [`coordo-cli`](https://www.npmjs.com/package/coordo-cli)
 
 Coordo supports two storage modes. Git/Markdown is the portable default for public projects. A private project can opt into MongoDB by adding `.coordo/config.json` with `{ "backend": "mongo", "ledgerId": "personal" }`; in that mode Mongo is the canonical task and decision store and `.coordo/ledger.md` is only a migration archive.
 
