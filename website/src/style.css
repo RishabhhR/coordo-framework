@@ -37,3 +37,20 @@ html,.ambient,.glass,.primary,.orb{transition:background-color .6s cubic-bezier(
 .lead-options strong{color:var(--text);font-weight:550}
 .lead-options a{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);margin-top:16px}
 @media(max-width:700px){.lead-explainer{margin-top:54px;padding:0 16px}.lead-stages{grid-template-columns:1fr;gap:14px}.lead-stage{padding:25px}.lead-options{padding:24px}}
+
+/* Many agents, one app */
+.oneapp-card{grid-column:span 6}
+.oneapp-card p code,.oneapp-setup p code{font-size:11px}
+.oneapp-demo{grid-column:span 12}
+.oneapp-demo-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.oneapp-terminal,.oneapp-setup{min-width:0}
+.oneapp-terminal pre,.oneapp-setup pre{margin:0;border:1px solid var(--subtle);border-radius:16px;background:var(--muted);padding:16px 0;font:11px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+.oneapp-terminal pre:focus-visible,.oneapp-setup pre:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.oneapp-terminal .line{display:block;padding:0 18px;white-space:pre}
+.oneapp-terminal .line.cmd{color:var(--accent)}
+.oneapp-terminal .line.note{color:var(--secondary);font-style:italic}
+.oneapp-setup h3{font-size:22px}
+.oneapp-setup p{font-size:12px;line-height:1.8;color:var(--secondary);margin:0 0 14px}
+.oneapp-setup pre{padding:14px 16px;white-space:pre;font-size:10.5px}
+.oneapp-setup .oneapp-note{font-size:10px;margin:10px 0 0}
+@media(max-width:700px){.oneapp-card,.oneapp-demo{grid-column:span 12}.oneapp-demo-grid{grid-template-columns:1fr;gap:20px}.oneapp-terminal pre{font-size:10px}}

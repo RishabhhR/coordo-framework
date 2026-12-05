@@ -24,9 +24,10 @@ import { checkMongo, ensureMongoIndexes } from "./mongo.js";
 import { routeModel } from "./modelRouter.js";
 import { loadCredits, addCredits, transferCredits, checkCreditAvailable, deductCredits, estimateCost } from "./credits.js";
 import { getDecisionRecord, listDecisionRecords, formatDecisionRecord, recordDeliberationTurn } from "./decisionLedger.js";
+import { say, readThread, setObjective, getObjective, getCollaboration, buildTrail, formatMessage, formatObjective } from "./thread.js";
 
 // Flags that never take a value, so `--dry-run "<goal>"` doesn't swallow the goal.
-const BOOLEAN_FLAGS = new Set(["full", "dry-run", "wait", "allow-dirty", "auto-decide"]);
+const BOOLEAN_FLAGS = new Set(["full", "dry-run", "wait", "allow-dirty", "auto-decide", "all"]);
 
 // dispatch, invoke and consult exit 0 with a result, 1 on failure, and this when the work was handed over
 // and no result exists yet. Same value as lead's "paused on a human": a person has to act.
@@ -105,11 +106,20 @@ Commands:
   decision show <id>                                      Show decision detail, rationale, and deliberation trail.
   decision log                                            Display audit log of agent decision-making.
   digest [--as <name>] [--full]                           Show Git logs or diffs since the caller's last checkpoint.
+
+Shared objective, conversation and trail (for agents across tools or inside one tool):
+  objective                                               Show the team's shared objective.
+  objective set "<goal>" --as <name>                      Set the objective every agent works toward.
+  say "<message>" --as <name> [--on <TASK-ID|DEC-ID>]     Post to the agents' thread (persists across sessions).
+  thread [<TASK-ID|DEC-ID>] [--all]                       Read the thread (last 20 messages, or all on one item).
+  trail <TASK-ID|DEC-ID>                                  Why an item went the way it did: objective, item,
+                                                          discussion, related decisions, deliberation, commits.
   checkpoint [--as <name>] [--ref <sha>]                  Record current HEAD (or custom ref) as caller's checkpoint.
 
 Inter-agent communication & Invocation:
   invoke <agent> "<prompt>" [--task-id <id>] [--dry-run]  Programmatically invoke a peer agent headlessly.
-  consult <agent> "<question>" [--from <caller>]          Consult a peer agent, deliberate, and record rationale.
+  consult <agent> "<question>" [--from <caller>]          Consult a peer agent; the exchange is kept in the thread
+                                                          (--on <TASK-ID> to attach it to a task).
                                                           Use --auto-decide to resolve into a ledger decision.
 
 Credit & budget management:
@@ -181,7 +191,9 @@ async function main() {
 
       case "status": {
         const ledger = await parseLedger(root);
+        const collab = await getCollaboration(root);
         console.log("=== Coordo Status ===\n");
+        console.log(formatObjective(collab.objective) + "\n");
         console.log("💡 Decisions Needed:");
         if (ledger.decisionsNeeded.length === 0) {
           console.log("  No open decisions.");
@@ -204,6 +216,16 @@ async function main() {
           for (const [to, count] of Object.entries(counts)) {
             console.log(`  to ${to}: ${count} open tasks`);
           }
+        }
+
+        console.log("\n💬 Thread:");
+        const talk = collab.messages.filter((m) => m.kind === "message");
+        if (talk.length === 0) {
+          console.log('  No messages yet. Agents discuss with: coordo say "..." --as <name> [--on TASK-ID]');
+        } else {
+          console.log(`  ${talk.length} message${talk.length === 1 ? "" : "s"}; latest:`);
+          for (const m of talk.slice(-3)) console.log("  " + formatMessage(m).split("\n")[0]);
+          console.log("  Read more with: coordo thread [TASK-ID]");
         }
 
         console.log("\n📍 Checkpoints:");
@@ -349,6 +371,52 @@ async function main() {
         break;
       }
 
+      case "objective": {
+        const sub = positionals[1];
+        if (sub === "set") {
+          const text = positionals[2];
+          if (!text) throw new Error('Usage: coordo objective set "<goal>" --as <name>');
+          if (!identity) throw new Error("Say who is setting the objective: add --as <your-agent-name>.");
+          const objective = await setObjective(root, text, identity);
+          console.log(`✅ Objective set by ${objective.setBy}: ${objective.text}`);
+        } else if (!sub || sub === "show") {
+          console.log(formatObjective(await getObjective(root)));
+        } else {
+          console.log("Unknown objective command. Supported: show, set");
+        }
+        break;
+      }
+
+      case "say": {
+        const text = positionals[1];
+        if (!text) throw new Error('Usage: coordo say "<message>" --as <name> [--on <TASK-ID|DEC-ID>]');
+        if (!identity) throw new Error("Say who is speaking: add --as <your-agent-name>.");
+        const on = flags.on as string | undefined;
+        const message = await say(root, text, identity, on);
+        console.log(`✅ Posted to the thread${message.on ? ` on ${message.on}` : ""} as ${message.from}.`);
+        break;
+      }
+
+      case "thread": {
+        const on = positionals[1];
+        const messages = await readThread(root, on);
+        if (messages.length === 0) {
+          console.log(on ? `No messages on ${on} yet.` : "The thread is empty.");
+          break;
+        }
+        const shown = on || flags.all ? messages : messages.slice(-20);
+        if (shown.length < messages.length) console.log(`(showing the last ${shown.length} of ${messages.length}; --all for everything)\n`);
+        for (const m of shown) console.log(formatMessage(m));
+        break;
+      }
+
+      case "trail": {
+        const id = positionals[1];
+        if (!id) throw new Error("Usage: coordo trail <TASK-ID|DEC-ID>");
+        console.log(await buildTrail(root, id));
+        break;
+      }
+
       case "digest": {
         const as = (flags.as as string) || "default";
         const full = !!flags.full;
@@ -461,7 +529,7 @@ async function main() {
       case "consult": {
         const agent = positionals[1];
         const question = positionals[2];
-        if (!agent || !question) throw new Error('Usage: coordo consult <agent> "<question>" [--from <caller>] [--context "<context>"] [--auto-decide] [--dry-run]');
+        if (!agent || !question) throw new Error('Usage: coordo consult <agent> "<question>" [--from <caller>] [--on <TASK-ID|DEC-ID>] [--context "<context>"] [--auto-decide] [--dry-run]');
         const config = loadLeadConfig(root);
         const caller = (flags.from as string) || (flags.as as string) || "peer";
         const context = flags.context as string | undefined;
@@ -498,6 +566,15 @@ async function main() {
           console.log(`\n❌ Consultation with ${agent} failed: ${result.summary.trim() || "it returned an empty answer"}${autoDecide ? "\nNo decision was recorded." : ""}`);
           process.exitCode = 1;
           break;
+        }
+
+        // Keep the exchange in the thread so it survives this session.
+        const on = flags.on as string | undefined;
+        try {
+          await say(root, `Asked ${agent}: ${question}`, caller, on);
+          await say(root, result.summary.trim(), agent, on);
+        } catch (err) {
+          console.log(`⚠️  Could not record the consultation in the thread: ${(err as Error).message}`);
         }
 
         if (autoDecide) {

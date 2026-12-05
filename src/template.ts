@@ -29,8 +29,9 @@ function buildSnippet(agentName: string | null): string {
 Several AI agents work on this project, in different tools or as different roles inside one tool. They coordinate through Coordo. ${identity}
 
 At the start of a session:
-1. Run \`coordo status --as ${as}\` — leads with any open decisions blocking work.
+1. Run \`coordo status --as ${as}\` — leads with the team's shared objective and any open decisions blocking work.
 2. Run \`coordo digest --as ${as}\` — shows what changed since you last checked.
+3. Run \`coordo thread\` — the agents' conversation so far, including why earlier choices were made.
 
 If \`.coordo/config.json\` says \`\"backend\": \"mongo\"\`, Mongo is the canonical private ledger. Do not edit \`.coordo/ledger.md\` directly or commit coordination entries; it is a read-only migration archive. Use the CLI with your explicit identity (\`--as\` / \`--from\`) for all task and decision writes. Never print, log, commit, paste, or deploy Mongo credentials. If Mongo is unavailable, stop and report the blocker rather than falling back to local ledger writes. In Git-backed projects without that config, use \`coordo task\` / \`coordo decision\` as usual.
 
@@ -39,6 +40,7 @@ If \`.coordo/config.json\` says \`\"backend\": \"mongo\"\`, Mongo is the canonic
 2. In Git-backed mode, commit the ledger claim to git **before** starting the code change. In Mongo mode, the CLI write is the claim; do not edit or commit the archive.
 3. Do the work; commit the code referencing the task id (e.g. "TASK-007: ...").
 4. Mark it \`coordo task done <id> --note "..."\` with what changed, which files, and how it was verified.
+   While working, discuss proposals, questions and the reasons for your choices with \`coordo say "..." --on <id> --as ${as}\`. The thread outlives your session and context compaction; \`coordo trail <id>\` shows the whole story of a task.
 5. **Review other agents' completed work**: when \`coordo digest --as ${as}\` shows their commits, read the diff, and record the review outcome as a note or a new task/decision if you find problems. Don't silently rewrite their code — raise a decision first.
 
 **Coding discipline (Karpathy Guidelines):**

@@ -23,7 +23,7 @@ ${task.body}
 >>>
 
 Protocol:
-1. Run \`coordo status\` and skim .coordo/ledger.md for context. Follow this repo's CLAUDE.md / AGENTS.md conventions.
+1. Run \`coordo status\` (it starts with the team's shared objective) and \`coordo thread ${task.id}\` for what other agents already said about this task. Follow this repo's CLAUDE.md / AGENTS.md conventions.
 2. Do only what ${task.id} asks (Karpathy Guidelines: state assumptions, keep code minimal with no speculative abstractions, make surgical edits touching only required lines, and verify against explicit success criteria).
 3. Before claiming completion, ${verifyStep}.
 4. ${config.commit
@@ -31,6 +31,7 @@ Protocol:
     : `Commit your changes with a message starting "${task.id}: ".`}
 5. When finished, run: coordo task done ${task.id} --note "<what changed, which files, how you verified it>"
 6. Peer agent collaboration:
+   - Discuss in the shared thread, which other agents and later sessions can read: coordo say "<proposal, question or reason for a choice>" --on ${task.id} --as ${agent}
    - To consult a peer agent without human interference, run: coordo consult <agent> "<question>" --from ${agent}
    - To invoke a peer agent directly to execute a sub-task, run: coordo invoke <agent> "<subtask prompt>"
    - Check credit balances with: coordo credit status
@@ -52,7 +53,7 @@ ${decision.body}
 >>>
 
 Protocol:
-1. Inspect the codebase and consider the architecture, trade-offs, and alternatives.
+1. Run \`coordo objective\` and \`coordo thread ${decision.id}\`, then inspect the codebase and consider the architecture, trade-offs, and alternatives.
 2. If you need quick input from another agent, you can consult them:
    coordo consult <other_agent> "<specific question>" --from ${agent}
 3. Formulate a definitive decision with explicit rationale and options considered.

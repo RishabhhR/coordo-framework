@@ -142,3 +142,16 @@ Run 'coordo checkpoint --as <name>' to reset it to current HEAD.`;
     return `Failed to compute digest for range ${range}: ${(err as GitError).reason}`;
   }
 }
+
+// Commits whose message mentions an id such as TASK-007 (newest first), as
+// "<sha> <date> <subject>". Empty when git is unusable or the repo has no commits,
+// so callers like `coordo trail` can still show everything else.
+export function commitsMentioning(projectRoot: string, id: string): string[] {
+  if (gitUnusableReason(projectRoot)) return [];
+  try {
+    return git(projectRoot, ["log", "--fixed-strings", `--grep=${id}`, "--format=%h %ad %s", "--date=short"])
+      .split("\n").map((line) => line.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}

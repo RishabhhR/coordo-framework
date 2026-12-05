@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { MongoClient, type ClientSession, type Collection, type Db } from "mongodb";
 import type { Ledger, LedgerItem } from "./ledger.js";
+import type { Objective, ThreadMessage } from "./thread.js";
 import { mongoAgent } from "./storage.js";
 import { describeMongoFailure } from "./mongoErrors.js";
 import { describeSyncCollisions, itemFingerprint, planSync, type SyncCollision } from "./syncPlan.js";
@@ -31,6 +32,12 @@ interface LedgerDocument {
   intro: string;
   source: { migratedAt: string; migratedFrom: string };
   sourceArchive?: string;
+  objective?: Objective;
+}
+
+interface StoredMessage extends ThreadMessage {
+  ledgerId: string;
+  seq: number;
 }
 
 function readMongoEnv(): MongoEnv {
@@ -70,6 +77,7 @@ export class MongoLedgerStore {
   private readonly items: Collection<StoredItem>;
   private readonly ledgers: Collection<LedgerDocument>;
   private readonly counters: Collection<{ _id: string; value: number }>;
+  private readonly messages: Collection<StoredMessage>;
 
   private constructor(private readonly ledgerId: string, client: MongoClient, db: Db) {
     this.client = client;
@@ -77,6 +85,7 @@ export class MongoLedgerStore {
     this.items = db.collection<StoredItem>("ledger_items");
     this.ledgers = db.collection<LedgerDocument>("ledgers");
     this.counters = db.collection<{ _id: string; value: number }>("ledger_counters");
+    this.messages = db.collection<StoredMessage>("ledger_messages");
   }
 
   static async open(ledgerId: string): Promise<MongoLedgerStore> {
@@ -112,6 +121,31 @@ export class MongoLedgerStore {
   async ensureIndexes(): Promise<void> {
     await this.items.createIndex({ ledgerId: 1, entryKey: 1 }, { unique: true });
     await this.items.createIndex({ ledgerId: 1, section: 1, order: -1 });
+    await this.messages.createIndex({ ledgerId: 1, seq: 1 });
+    await this.messages.createIndex({ ledgerId: 1, on: 1, seq: 1 });
+  }
+
+  // Thread messages and the shared objective (coordo say / thread / objective).
+  async addMessage(message: ThreadMessage): Promise<void> {
+    if (!(await this.exists())) throw new Error(`Mongo ledger '${this.ledgerId}' is not initialized; run 'coordo mongo migrate --as <agent>'.`);
+    const seq = await this.nextCounter(`${this.ledgerId}:message`);
+    await this.messages.insertOne({ ...message, ledgerId: this.ledgerId, seq });
+  }
+
+  async listMessages(on?: string): Promise<ThreadMessage[]> {
+    const filter = on ? { ledgerId: this.ledgerId, on } : { ledgerId: this.ledgerId };
+    const docs = await this.messages.find(filter).sort({ seq: 1 }).toArray();
+    return docs.map(({ at, from, on: target, kind, text }) => (target ? { at, from, on: target, kind, text } : { at, from, kind, text }));
+  }
+
+  async setObjective(objective: Objective): Promise<void> {
+    const result = await this.ledgers.updateOne({ _id: this.ledgerId }, { $set: { objective } });
+    if (result.matchedCount === 0) throw new Error(`Mongo ledger '${this.ledgerId}' is not initialized; run 'coordo mongo migrate --as <agent>'.`);
+  }
+
+  async getObjective(): Promise<Objective | null> {
+    const doc = await this.ledgers.findOne({ _id: this.ledgerId }, { projection: { objective: 1 } });
+    return doc?.objective ?? null;
   }
 
   private async session<T>(fn: (session: ClientSession) => Promise<T>): Promise<T> {

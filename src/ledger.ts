@@ -8,7 +8,7 @@ import { recordDecisionCreated, recordDecisionResolved } from "./decisionLedger.
 // Zero-dependency mutex via O_EXCL lockfile. Every mutating op runs its full
 // parse -> modify -> serialize under this lock, so two concurrent `coordo` processes
 // can't both read the same ledger and clobber each other's append.
-function withLock<T>(projectRoot: string, fn: () => T): T {
+export function withLock<T>(projectRoot: string, fn: () => T): T {
   const lockPath = path.join(projectRoot, ".coordo", "ledger.lock");
   const start = Date.now();
   const TIMEOUT_MS = 15000;
@@ -44,7 +44,7 @@ function withLock<T>(projectRoot: string, fn: () => T): T {
 // item header, letting task/decision text forge phantom ledger entries. Escape any
 // leading run of >=2 '#' with a backslash: markdown still renders it as '#'s, but
 // line.startsWith("## "/"### ") no longer matches, so it stays inert data.
-function sanitizeBody(text: string): string {
+export function sanitizeBody(text: string): string {
   return (text ?? "").replace(/^(#{2,})(\s)/gm, "\\$1$2");
 }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- **Shared objective, agent thread and trail, for many agents in one app (or across tools).** `coordo objective set "<goal>" --as <name>` records the team's goal; it leads `coordo status`. `coordo say "<msg>" --as <name> [--on TASK-ID]` and `coordo thread [TASK-ID]` give agents a persistent place to propose, question and agree, which survives session ends and context compaction. `coordo trail <TASK-ID|DEC-ID>` shows the objective, the item with its done note, its discussion, related decisions with their deliberation, and its commits. Git/Markdown mode stores them in `.coordo/objective.md` and an append-only `.coordo/thread.md`, separate from `ledger.md` so older versions can't drop them; Mongo mode uses the `ledgers` document and a new `ledger_messages` collection.
+- `coordo consult` records the question and answer in the thread (`--on <TASK-ID>` attaches them to a task).
+- Worker and decision prompts tell agents to read the task's thread first and to discuss with `coordo say`; the `coordo init` snippet does the same.
+- **Coding discipline (Karpathy Guidelines)** in the `coordo init` snippet and worker prompts, with the `karpathy-guidelines` skill bundled.
+
 ## 0.4.1
 
 - **Simpler npm install name.** The public package is available as `coordo-cli`, without an account-scoped name.

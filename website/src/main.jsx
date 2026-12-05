@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { motion, MotionConfig, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ArrowRight, Check, Copy, Sun, Moon, Github, Command, Layers3, GitBranch, CheckCheck, Database, FileText, Play, RotateCcw, Terminal, Sparkles, X } from 'lucide-react';
 import { LedgerFormats } from './LedgerFormats.jsx';
+import { OneApp } from './OneApp.jsx';
 import './style.css';
 import LeadExplainer from './LeadExplainer.jsx';
 const REPO='https://github.com/RishabhhR/coordo-framework';
@@ -29,6 +30,7 @@ function App(){
  <Glass className="tile verify" whileHover={{y:-4}}><div className="tile-top"><span className="icon-box"><CheckCheck size={19}/></span><span className="feature-index">03 / VERIFY</span></div><div className="verification-icon"><CheckCheck size={32}/><span className="verification-ring"/></div><h3>Done, with evidence.</h3><p>A separate reviewer checks the work.<br/>A defect goes back to its author.<br/>Progress comes with a paper trail.</p><span className="subtle-badge"><Check size={12}/> Independent verification</span></Glass>
  <Glass className="tile storage" whileHover={{y:-4}}><div className="tile-top"><span className="icon-box"><Database size={19}/></span><span className="feature-index">04 / MAKE IT YOURS</span></div><h3>Your ledger. Your home.</h3><p>Start with a local Markdown file. Share through Git.<br/>Or choose your own MongoDB backend.</p><div className="storage-options">{[['Markdown',FileText],['Git',GitBranch],['MongoDB',Database]].map(([n,Icon])=><button key={n} className={storage===n?'active':''} onClick={()=>setStorage(n)} aria-pressed={storage===n}>{storage===n&&<motion.span layoutId="storage-pill" className="selected-pill"/>}<Icon size={20}/><span>{n}</span></button>)}</div><AnimatePresence mode="wait"><motion.div className="storage-detail" key={storage} initial={{opacity:0,y:4}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-4}}><span className="small-dot"/>{storage==='Markdown'?'A readable .coordo/ledger.md in your project.':storage==='Git'?'Commit, review, and sync through your Git remote.':'An optional database you configure and control.'}</motion.div></AnimatePresence><a className="text-button formats-link" href="#ledger-formats">See how it's stored <ArrowRight size={12}/></a></Glass>
  </div></section>
+ <OneApp/>
  <LedgerFormats storage={storage} setStorage={setStorage}/>
  <LeadExplainer/>
  <section className="closing"><span className="kicker">A SHARED STARTING POINT</span><h2>Good teams stay in sync.</h2><p>Let yours find its flow.</p><motion.button whileHover={{y:-3}} whileTap={{scale:.97}} className="button primary" onClick={()=>setModal(true)}>Start with Coordo <ArrowRight size={16}/></motion.button><span className="closing-note">Open source. MIT licensed. Built for your workflow.</span></section></main>

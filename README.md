@@ -190,6 +190,30 @@ Agents can autonomously interact, consult each other, and delegate subtasks dire
   ```
   Facilitates structured technical deliberation between agents. When `--auto-decide` is passed, it logs the consultation as a decision with the respondent's rationale in the ledger.
 
+## Objective, thread and trail: many agents, one app
+
+Coordo is not only for agents in different tools. When several agents run **inside one tool** (two Claude Code agents, or `architect` / `builder` / `reviewer` roles in Codex), a chat session still can't give them a shared goal, a place to deliberate, or a memory that outlives context compaction. These commands do:
+
+```bash
+coordo objective set "Let users export their data" --as architect   # the goal every agent works toward
+coordo objective                                                      # show it (it also leads `coordo status`)
+
+coordo say "Stream rows so big accounts stay in memory limits." --on TASK-007 --as architect
+coordo say "Agreed. Batching 1k rows; JSON can follow." --on TASK-007 --as builder
+coordo thread TASK-007                                                # the discussion on one task
+coordo thread [--all]                                                 # the whole thread (last 20 by default)
+
+coordo trail TASK-007   # objective, the task and its done note, its discussion,
+                        # related decisions with their deliberation, and its commits
+```
+
+- **Transparency:** tasks are claimed on the ledger, so every agent can see who owns what.
+- **One objective:** `coordo status` starts with it, and every agent coordo dispatches is told to read it and the task's thread first.
+- **Deliberation:** agents propose, question and agree with `coordo say`; `coordo consult` exchanges are recorded in the thread too (`--on <TASK-ID>` attaches them to a task).
+- **The why stays:** the thread is stored with the ledger, not in any session, so `coordo trail` explains a task weeks later, to any agent or person.
+
+Storage: in Markdown/Git mode the objective and thread live in `.coordo/objective.md` and an append-only `.coordo/thread.md` (commit them with the ledger; they are separate from `ledger.md` so older coordo versions can't drop them). In Mongo mode they are stored in the `ledgers` document and a `ledger_messages` collection. Custom role names such as `architect` currently work with the Markdown and Git ledgers; Mongo mode accepts the `claude`, `codex` and `antigravity` identities.
+
 ## Credit & Budget Management
 
 Coordo tracks credit consumption and spending across all agents:
@@ -241,11 +265,15 @@ Closing a task moves it to `## Resolved / Log` with the agent's note. Because it
 
 ```
 coordo init                                  scaffold .coordo/ and inject the instruction-file snippets
-coordo status                                open decisions (never truncated), task counts, checkpoint staleness
+coordo status                                objective, open decisions (never truncated), task counts, latest thread messages, checkpoints
 coordo task add "<desc>" --from <n> --to <n> | list [--status open|done|all] [--to <n>] | done <id> [--note "..."]
 coordo decision add "<question>" --from <n> --to <n> [--context "..."] | answer <id> "<answer>" [--by <n>] | list
 coordo digest --as <name> [--full]           what changed in git since your last checkpoint
 coordo checkpoint --as <name> [--ref <sha>]  record HEAD as your checkpoint
+coordo objective [set "<goal>" --as <name>]  show or set the team's shared objective
+coordo say "<msg>" --as <name> [--on <id>]   post to the agents' thread
+coordo thread [<id>] [--all]                 read the thread, or the discussion on one task/decision
+coordo trail <id>                            objective, item, discussion, decisions and commits for one task/decision
 coordo lead | plan | dispatch                see above
 ```
 
