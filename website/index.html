@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#F8FAFC" />
-  <title>Coordo — Many agents. One direction. Coordinate AI coding agents</title>
+  <title>Coordo | Coordinate AI Coding Agents with a Shared Ledger</title>
   <meta name="description" content="Coordo is an open-source CLI that gives AI coding agents one shared ledger. Coordinate Claude Code, Codex, Antigravity or any agent CLI on the same repo, with tasks, decisions and independent verification." />
   <link rel="canonical" href="https://coordo-cli.vercel.app/" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
@@ -34,7 +34,8 @@
     "name": "Coordo",
     "alternateName": "coordo-cli",
     "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "macOS, Linux, Windows (Node.js 20+)",
+    "operatingSystem": "macOS, Linux",
+    "softwareRequirements": "Node.js 20+ and Git; Windows is untested",
     "description": "Open-source CLI that gives AI coding agents one shared ledger for tasks, decisions and verification, across tools or as several roles inside one tool.",
     "url": "https://coordo-cli.vercel.app/",
     "downloadUrl": "https://www.npmjs.com/package/coordo-cli",
@@ -55,6 +56,8 @@
         <li>A task is done only when an agent closes it on the ledger, and a separate reviewer can verify the work.</li>
         <li>Store the ledger as a Markdown file, share it through Git, or use your own MongoDB database.</li>
       </ul>
+      <h2>Practical guides</h2>
+      <ul><li><a href="./guides/coordinate-claude-code-and-codex/">Coordinate Claude Code and Codex</a></li><li><a href="./guides/multiple-agents-one-tool/">Run multiple agent roles inside one tool</a></li><li><a href="./guides/how-coordo-lead-works/">How coordo lead plans and verifies work</a></li></ul>
       <p>Install: <code>npm install -g coordo-cli</code>, then run <code>coordo init</code> in your project.</p>
       <p><a href="https://github.com/RishabhhR/coordo-framework">Coordo on GitHub</a> · <a href="https://www.npmjs.com/package/coordo-cli">coordo-cli on npm</a></p>
     </main>
